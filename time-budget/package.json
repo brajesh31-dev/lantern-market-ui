@@ -1,0 +1,24 @@
+{
+  "name": "@brajesh31-dev/lantern-market-ui-time-budget",
+  "version": "1.0.0",
+  "description": "Explicitly save a minute budget without accepting overruns.",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "exports": {
+    ".": "./time-budget.js"
+  },
+  "files": [
+    "time-budget.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/lantern-market-ui.git",
+    "directory": "time-budget"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
