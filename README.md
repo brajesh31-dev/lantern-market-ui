@@ -1,8 +1,10 @@
 # Lantern Market UI
 
-A warm lantern traces an authored evening market plan, illuminating storefronts in the committed visit order. Budget time, divide illustration tokens, and bring seven other planning tools along.
+Drag the hand-lantern along an etched market relief or operate the same light with the native range and latch. The metal handle takes up, the shadow lifts, shutters respond at each shop, and the visited trail remains visible after the lantern settles. Budget time, divide illustration tokens, and bring seven other planning tools along.
 
-![A lantern crossing between the reordered stalls](docs/visuals/lantern-study.png)
+![A lantern crossing a brass-and-enamel street relief](docs/visuals/lantern-relief.png)
+
+[See the four captured motion phases](docs/visuals/lantern-phases.png).
 
 | Tool | Demo | Package candidate |
 | --- | --- | --- |
