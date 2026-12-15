@@ -26,7 +26,7 @@ try{
   const binary=process.env.CHROME_PATH??['/usr/bin/google-chrome','/usr/bin/chromium'].find(existsSync);
   browser=await chromium.launch({headless:true,...(binary?{executablePath:binary}:{}),args:['--no-sandbox']});
   const origin='http://127.0.0.1:'+server.address().port;
- const slugs=['market-itinerary','time-budget','shopping-allocation'],tags=slugs.map(s=>'lantern-'+s);
+ const slugs=['market-itinerary','time-budget','shopping-allocation','opening-overlap','change-tray','group-settlement','queue-waves','priority-board','coupon-threshold','bag-fit'],tags=slugs.map(s=>'lantern-'+s);
  for(const mobile of [false,true]){
   const page=await browser.newPage({viewport:mobile?{width:390,height:850}:{width:1024,height:900},hasTouch:mobile,reducedMotion:mobile?'reduce':'no-preference'});
   const faults=[];page.on('pageerror',e=>faults.push(e.message));page.on('response',r=>{if(r.status()>=400)faults.push(r.url());});
@@ -59,7 +59,7 @@ try{
     assert.equal(await el.evaluate(e=>e.value.walking),20);
     await walk.fill('25');await activate(save);assert.equal(await el.evaluate(e=>e.value.remaining),15);
     assert(await page.evaluate(()=>events.length===1));
-   }else{
+   }else if(slug==='shopping-allocation'){
     assert(await el.getByText('Pantry 9 · Prints 5 · Keepsakes 3 · 17 total').isVisible());
     await el.getByLabel('Total units').fill('2');
     for(const label of ['Pantry weight','Prints weight','Keepsakes weight'])await el.getByLabel(label).fill('1');
@@ -67,6 +67,23 @@ try{
     for(const label of ['Pantry weight','Prints weight','Keepsakes weight'])await el.getByLabel(label).fill('0');
     assert(await el.getByText('At least one weight must be positive.').isVisible());
     assert.deepEqual(await el.evaluate(e=>e.value.parts),[0,0,2]);
+   }else{
+    const tests={
+     'opening-overlap':['Visit end','00:00','60 min open during visit'],
+     'change-tray':['Change due','12','Tokens A 0 · B 1 · C 2 · 3 total'],
+     'group-settlement':['Seat A paid (¢)','0','Seat A pay 468¢ · Seat B receive 433¢ · Seat C receive 35¢'],
+     'queue-waves':['People ahead','6','Wave 2 · 17 min until entry · position 1 in wave'],
+     'priority-board':['Pin Tea',true,'Tea pinned (2) · Prints (5) · Cloth (3)'],
+     'coupon-threshold':['Basket (¢)','3000','Eligible · 450¢ discount · 2550¢ after discount'],
+     'bag-fit':['Bag inner width (cm)','18','Does not fit either orientation'],
+    };
+    const [field,input,expected]=tests[slug],control=el.getByLabel(field);
+    if(input===true){if(mobile)await control.tap();else{await control.focus();await page.keyboard.press('Space');}}
+    else {if(mobile)await control.tap();else await control.focus();await control.fill(input);}
+    assert(await el.getByText(expected,{exact:true}).isVisible());
+    assert(await page.evaluate(()=>events.length===1&&events[0].composed&&events[0].bubbles));
+    assert.equal(await el.locator('.mark').evaluate(e=>getComputedStyle(e).animationName),mobile?'none':'imprint');
+    if(!mobile&&process.env.SEVEN_ART)await el.locator('svg').screenshot({path:process.env.SEVEN_ART+'/'+slug+'.png'});
    }
   }
   assert.deepEqual(faults,[]);await page.close();console.log(mobile?'390px touch + reduced motion: PASS':'1024px keyboard + reordered storefront illumination: PASS');
