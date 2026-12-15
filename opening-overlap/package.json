@@ -1,0 +1,24 @@
+{
+  "name": "@brajesh31-dev/lantern-market-ui-opening-overlap",
+  "version": "1.0.0",
+  "description": "Compare a market opening with your visit on a daily local clock. Earlier ends wrap through midnight; equal times mean zero.",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "exports": {
+    ".": "./opening-overlap.js"
+  },
+  "files": [
+    "opening-overlap.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/lantern-market-ui.git",
+    "directory": "opening-overlap"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
