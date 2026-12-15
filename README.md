@@ -51,6 +51,7 @@ For GitHub Packages, authenticate a local npm client and configure the `@brajesh
 
 | Guide | Use it for |
 | --- | --- |
+| [Installation](docs/INSTALL.md) | Source hosting, registry scope, and offline archives |
 | [Planning math](docs/PLANNING-MATH.md) | Exact token splits, rejected time drafts, and print semantics |
 | [Interaction API](docs/INTERACTION.md) | Tags, values and user events |
 | [Architecture](docs/ARCHITECTURE.md) | SVG layers, separate preview state, build and app integration |
