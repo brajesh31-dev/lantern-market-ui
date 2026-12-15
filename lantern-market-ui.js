@@ -1,3 +1,10 @@
 import "./market-itinerary/market-itinerary.js";
 import "./time-budget/time-budget.js";
 import "./shopping-allocation/shopping-allocation.js";
+import "./opening-overlap/opening-overlap.js";
+import "./change-tray/change-tray.js";
+import "./group-settlement/group-settlement.js";
+import "./queue-waves/queue-waves.js";
+import "./priority-board/priority-board.js";
+import "./coupon-threshold/coupon-threshold.js";
+import "./bag-fit/bag-fit.js";
