@@ -1,7 +1,7 @@
 {
   "name": "@brajesh31-dev/lantern-market-ui",
   "version": "1.0.0",
-  "description": "Three original evening market itinerary and budgeting instruments",
+  "description": "Ten original evening market itinerary, planning and budgeting instruments",
   "type": "module",
   "author": "Brajesh Kumar",
   "license": "MIT",
@@ -9,7 +9,14 @@
     ".": "./lantern-market-ui.js",
     "./market-itinerary": "./market-itinerary/market-itinerary.js",
     "./time-budget": "./time-budget/time-budget.js",
-    "./shopping-allocation": "./shopping-allocation/shopping-allocation.js"
+    "./shopping-allocation": "./shopping-allocation/shopping-allocation.js",
+    "./opening-overlap": "./opening-overlap/opening-overlap.js",
+    "./change-tray": "./change-tray/change-tray.js",
+    "./group-settlement": "./group-settlement/group-settlement.js",
+    "./queue-waves": "./queue-waves/queue-waves.js",
+    "./priority-board": "./priority-board/priority-board.js",
+    "./coupon-threshold": "./coupon-threshold/coupon-threshold.js",
+    "./bag-fit": "./bag-fit/bag-fit.js"
   },
   "files": [
     "lantern-market-ui.js",
@@ -18,7 +25,14 @@
     "README.md",
     "market-itinerary/market-itinerary.js",
     "time-budget/time-budget.js",
-    "shopping-allocation/shopping-allocation.js"
+    "shopping-allocation/shopping-allocation.js",
+    "opening-overlap/opening-overlap.js",
+    "change-tray/change-tray.js",
+    "group-settlement/group-settlement.js",
+    "queue-waves/queue-waves.js",
+    "priority-board/priority-board.js",
+    "coupon-threshold/coupon-threshold.js",
+    "bag-fit/bag-fit.js"
   ],
   "scripts": {
     "test": "node --test tests/contracts.test.mjs",
