@@ -10,5 +10,12 @@ updates:
       - /market-itinerary
       - /time-budget
       - /shopping-allocation
+      - /opening-overlap
+      - /change-tray
+      - /group-settlement
+      - /queue-waves
+      - /priority-board
+      - /coupon-threshold
+      - /bag-fit
     schedule:
       interval: weekly
