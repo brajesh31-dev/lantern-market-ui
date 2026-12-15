@@ -1,0 +1,24 @@
+{
+  "name": "@brajesh31-dev/lantern-market-ui-change-tray",
+  "version": "1.0.0",
+  "description": "Find exact change for a token amount from finite stocks of three denominations. Uses the fewest tokens; equal counts favour earlier fields.",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "exports": {
+    ".": "./change-tray.js"
+  },
+  "files": [
+    "change-tray.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/lantern-market-ui.git",
+    "directory": "change-tray"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
