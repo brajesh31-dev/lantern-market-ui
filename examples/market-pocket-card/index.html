@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night market pocket card · Lantern Market UI</title><link rel="stylesheet" href="card.css"><script type="module" src="card.js"></script></head>
+<body><main>
+<header><a href="../../">Back to Lantern Market</a><p class="eyebrow">Lantern Market / Field Notes 01</p><h1>Night market pocket card</h1><p>Save your time allowance and divide illustration tokens into three baskets. Print the latest accepted figures so you can bring them along without a screen.</p></header>
+<div class="layout"><section aria-labelledby="time"><h2 id="time">Time allowance</h2><lantern-time-budget></lantern-time-budget></section>
+<section aria-labelledby="allocation"><h2 id="allocation">Token allocation</h2><lantern-shopping-allocation></lantern-shopping-allocation></section></div>
+<section class="summary" aria-labelledby="saved"><h2 id="saved">Accepted plan</h2><output id="plan" role="status" aria-live="polite" aria-atomic="true">Loading saved values…</output>
+<p>Rejected drafts do not replace these figures. This card neither tracks spending nor books a visit.</p>
+<button id="print" type="button" disabled>Print accepted plan</button></section>
+</main></body></html>
