@@ -1,0 +1,39 @@
+{
+  "name": "@brajesh31-dev/lantern-market-ui",
+  "version": "1.0.0",
+  "description": "Three original evening market itinerary and budgeting instruments",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "exports": {
+    ".": "./lantern-market-ui.js",
+    "./market-itinerary": "./market-itinerary/market-itinerary.js",
+    "./time-budget": "./time-budget/time-budget.js",
+    "./shopping-allocation": "./shopping-allocation/shopping-allocation.js"
+  },
+  "files": [
+    "lantern-market-ui.js",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "market-itinerary/market-itinerary.js",
+    "time-budget/time-budget.js",
+    "shopping-allocation/shopping-allocation.js"
+  ],
+  "scripts": {
+    "test": "node --test tests/contracts.test.mjs",
+    "build": "node tools/build.mjs",
+    "test:packages": "node tools/verify-packages.mjs",
+    "test:browser": "node tools/browser-test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/lantern-market-ui.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
