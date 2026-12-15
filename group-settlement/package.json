@@ -1,0 +1,24 @@
+{
+  "name": "@brajesh31-dev/lantern-market-ui-group-settlement",
+  "version": "1.0.0",
+  "description": "Split the recorded total equally among three named seats, in cents. Residual cents go to earlier seats; positive settlement means receive.",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "exports": {
+    ".": "./group-settlement.js"
+  },
+  "files": [
+    "group-settlement.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/lantern-market-ui.git",
+    "directory": "group-settlement"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
