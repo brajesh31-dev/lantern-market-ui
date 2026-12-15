@@ -1,0 +1,24 @@
+{
+  "name": "@brajesh31-dev/lantern-market-ui-coupon-threshold",
+  "version": "1.0.0",
+  "description": "Illustrate a spend threshold, percentage discount, and cap in integer cents. This calculates current eligibility rather than advising purchases.",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "exports": {
+    ".": "./coupon-threshold.js"
+  },
+  "files": [
+    "coupon-threshold.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/lantern-market-ui.git",
+    "directory": "coupon-threshold"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
