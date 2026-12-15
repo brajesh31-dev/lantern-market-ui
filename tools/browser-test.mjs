@@ -120,6 +120,23 @@ try{
     if(!mobile&&process.env.SEVEN_ART)await el.locator('svg').screenshot({path:process.env.SEVEN_ART+'/'+slug+'.png'});
    }
   }
+  assert.equal((await page.goto(origin+'/examples/market-pocket-card/')).status(),200);
+  const card=page.locator('#plan'), mt=page.locator('lantern-time-budget'), ma=page.locator('lantern-shopping-allocation');
+  const checkpoint=async (s)=>{await page.getByText(s,{exact:true}).waitFor();assert.equal(await card.textContent(),s);};
+  const old='20 min free · 17 tokens: 9 pantry / 5 prints / 3 keepsakes';
+  await checkpoint(old);
+  await mt.getByLabel('Walking (min)').fill('70');
+  const save=mt.getByRole('button',{name:'Save budget'});
+  if(mobile)await save.tap();else await save.press('Enter');
+  await mt.getByText('30 min over',{exact:false}).waitFor();
+  await checkpoint(old);
+  await mt.getByLabel('Walking (min)').fill('25');
+  if(mobile)await save.tap();else await save.press('Enter');
+  await checkpoint('15 min free · 17 tokens: 9 pantry / 5 prints / 3 keepsakes');
+  await ma.getByLabel('Total units').fill('20');
+  await checkpoint('15 min free · 20 tokens: 10 pantry / 6 prints / 4 keepsakes');
+  assert.equal(await page.getByRole('button',{name:'Print accepted plan'}).isEnabled(),true);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(faults,[]);await page.close();console.log(mobile?'390px touch + reduced motion: PASS':'1024px keyboard + reordered storefront illumination: PASS');
  }
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
