@@ -1,0 +1,24 @@
+{
+  "name": "@brajesh31-dev/lantern-market-ui-bag-fit",
+  "version": "1.0.0",
+  "description": "Check rectangular footprint in straight or 90\u00b0 orientation. Does not account for handles, depth, seams, or material flex.",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "exports": {
+    ".": "./bag-fit.js"
+  },
+  "files": [
+    "bag-fit.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/lantern-market-ui.git",
+    "directory": "bag-fit"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
