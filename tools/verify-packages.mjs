@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'lantern-pack-'));
-const slugs=['market-itinerary','time-budget','shopping-allocation'];
+const slugs=['market-itinerary','time-budget','shopping-allocation','opening-overlap','change-tray','group-settlement','queue-waves','priority-board','coupon-threshold','bag-fit'];
 const npm=(args,cwd=process.cwd())=>shell('npm',args,{cwd,env:{...process.env,npm_config_cache:join(temp,'cache')},encoding:'utf8',stdio:['ignore','pipe','pipe']});
 try{
   for(const dir of ['.',...slugs]){
