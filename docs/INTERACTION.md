@@ -1,6 +1,6 @@
 # API
 
-Market Itinerary value: array of distinct ID strings; gate first, steps last. Optional IDs: tea, print, cloth, sweet, court. Select skip or a displayed visit position, then Apply. Preview does not change the saved route.
+Market Itinerary value: array of distinct ID strings; gate first, steps last. Optional IDs: tea, print, cloth, sweet, court. Select skip or a displayed visit position, then Apply. Preview does not change the saved route. The hand-lantern can be dragged along the route or positioned with the native percentage slider, then latched. Escape or lost pointer capture discards a manual draft. `lanternPosition` is the last settled 0–1 progress, separate from route order. A user latch emits bubbling composed `lantern-position` with `detail.position`; order saves still emit only `lantern-change`. Reduced motion updates the same trail, shutter, and light values in one step.
 
 Time Budget setter: [allowance, walking, browsing, buffer] in whole minutes from 0 to 1440 each. Negative remainder rejects the draft; getter has limit, walking, browsing, buffer and remaining.
 
