@@ -1,0 +1,24 @@
+{
+  "name": "@brajesh31-dev/lantern-market-ui-priority-board",
+  "version": "1.0.0",
+  "description": "Pin must-see stalls above a scored shortlist. Scores are user preferences; ties keep Tea, Prints, Cloth order.",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "exports": {
+    ".": "./priority-board.js"
+  },
+  "files": [
+    "priority-board.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/lantern-market-ui.git",
+    "directory": "priority-board"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
