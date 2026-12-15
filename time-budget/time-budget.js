@@ -1,0 +1,18 @@
+const fields=['Total allowance','Walking','Browsing','Buffer'];
+export function checkBudget(v){
+ if(!Array.isArray(v)||v.length!==4||[...v].some(n=>!Number.isInteger(n)||n<0||n>1440))throw new RangeError('Use four whole-minute values from 0 to 1,440.');
+ const [limit,...use]=v,remaining=limit-use.reduce((s,n)=>s+n,0);
+ if(remaining<0)throw new RangeError('Overrun: proposed plan is '+(-remaining)+' min over allowance.');
+ return {limit,walking:use[0],browsing:use[1],buffer:use[2],remaining};
+}
+const Base=globalThis.HTMLElement??class{};
+class TimeBudget extends Base {
+ #r;#fields;#value=[90,20,40,10];
+ constructor(){super();this.#r=this.attachShadow({mode:'open'});this.#r.innerHTML=`<style>:host{display:block;padding:clamp(.8rem,3vw,1.6rem);border:1px solid #916b72;border-radius:22px;background:linear-gradient(145deg,#472f3a,#292030);color:#ffedce;font:15px/1.5 system-ui}h2{font:600 2rem Georgia;margin:.2em 0}small{color:#ffc899;letter-spacing:.18em}svg{display:block;width:100%;max-height:130px;margin:.5rem 0}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.5em}label{display:grid}input,button{box-sizing:border-box;min-height:44px;border-radius:.5em;border:1px solid #a97e79;padding:.35em .55em;background:#49323c;color:#fff1d4;font:inherit}input{width:100%}button{cursor:pointer;margin-top:.55em}:focus-visible{outline:3px solid #ffdb92;outline-offset:2px}output{display:block;margin-top:.65em;color:#ffdf9e}rect.segment{transition:x .3s,width .32s}@media(prefers-reduced-motion:reduce){rect.segment{transition:none}}</style><small>MARKET SURVEY / POCKET TICKET</small><h2>Time budget</h2><p>Commit a whole-minute allowance and planned time. An overrun leaves the saved plan and ticket unchanged.</p>
+ <svg viewBox="0 0 418 100" aria-hidden="true"><defs><pattern id="rules" width="12" height="23" patternUnits="userSpaceOnUse"><path d="M0 0v23" stroke="#291b28" opacity=".62"/></pattern></defs><path d="M14 21h390v56H14z" fill="#322132" stroke="#be8c87"/><path d="M14 26h390m-390 46h390" stroke="#865c6e"/><g class="holds"></g><path d="M28 39h362v22H28z" fill="url(#rules)"/><text x="29" y="87" fill="#edd0a7" font-family="monospace" font-size="9">WALK / BROWSE / BUFFER / FREE</text></svg>
+ <form><div class="form">${fields.map((n,i)=>`<label>${n} (min)<input type="number" min="0" max="1440" step="1" required value="${this.#value[i]}"></label>`).join('')}</div><button>Save budget</button></form><output aria-live="polite"></output>`;this.#fields=[...this.#r.querySelectorAll('input')];this.#r.querySelector('form').onsubmit=e=>{e.preventDefault();const draft=this.#fields.map(f=>f.valueAsNumber);try{this.value=draft;}catch(err){this.#r.querySelector('output').textContent=err.message+' Saved: '+checkBudget(this.#value).remaining+' min free.';return;}this.dispatchEvent(new CustomEvent('lantern-change',{detail:this.value,bubbles:true,composed:true}));};this.#draw();}
+ #draw(){const {limit,walking,browsing,buffer,remaining}=checkBudget(this.#value);const colors=['#e4a975','#c98186','#b8a3c0','#777e9a'];let x=28;this.#r.querySelector('.holds').innerHTML=[walking,browsing,buffer,remaining].map((n,i)=>{const w=limit?n/limit*362:0,tag=`<rect class="segment" x="${x}" y="39" width="${w}" height="22" fill="${colors[i]}"/>`;x+=w;return tag;}).join('');this.#r.querySelector('output').textContent=`Saved: ${remaining} min free · ${walking} walk · ${browsing} browse · ${buffer} buffer`;}
+ get value(){return checkBudget(this.#value);}
+ set value(v){checkBudget(v);this.#value=[...v];this.#fields.forEach((f,i)=>{if(f.valueAsNumber!==v[i])f.value=v[i];});this.#draw();}
+}
+if(globalThis.customElements&&!customElements.get('lantern-time-budget'))customElements.define('lantern-time-budget',TimeBudget);
