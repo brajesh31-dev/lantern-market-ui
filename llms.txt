@@ -2,3 +2,6 @@
 
 - [README](README.md)
 - [Interaction API](docs/INTERACTION.md)
+- [Planning math](docs/PLANNING-MATH.md)
+- [Install](docs/INSTALL.md)
+- [Pocket card](examples/market-pocket-card/index.html)
