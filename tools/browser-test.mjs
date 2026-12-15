@@ -45,25 +45,59 @@ try{
     await activate(el.getByRole('button',{name:'Apply stop'}));
     assert.deepEqual(await value(),['gate','cloth','tea','sweet','steps']);
     assert.deepEqual(await el.locator('li').allTextContents(),['East gate','Cloth arcade','Tea window','Sweet counter','Canal steps']);
-    if(!mobile)await el.evaluate(e=>{window.stages=[];const svg=e.shadowRoot.querySelector('svg'),lamp=svg.querySelector('.lantern');new MutationObserver(()=>stages.push({at:lamp.getAttribute('transform'),opacity:+lamp.getAttribute('opacity'),cloth:+svg.querySelector('[data-stop=cloth]').getAttribute('opacity'),tea:+svg.querySelector('[data-stop=tea]').getAttribute('opacity')})).observe(lamp,{attributes:true});});
-    await activate(el.getByRole('button',{name:'Preview walk'}));
-    if(mobile){assert.equal(await el.locator('.lantern').getAttribute('opacity'),'0');assert.equal(Number(await el.locator('[data-stop=cloth]').getAttribute('opacity')),0.38);}
-    else{await page.waitForFunction(()=>stages.some(s=>s.cloth>.45&&s.tea===0&&s.opacity>.7));if(process.env.CAPTURE)await el.locator('svg').screenshot({path:process.env.CAPTURE});}
-    await el.getByText('Walk preview complete',{exact:false}).waitFor();
+    const scene=el.locator('svg'),pos=()=>el.evaluate(e=>e.lanternPosition);
+    if(!mobile)await el.evaluate(e=>{window.stages=[];const svg=e.shadowRoot.querySelector('svg');new MutationObserver(()=>stages.push({
+     phase:svg.dataset.phase, at:svg.querySelector('.lantern').getAttribute('transform'),
+     strike:+svg.querySelector('.impact').getAttribute('opacity'),cast:+svg.querySelector('.groundLight').getAttribute('opacity'),cloth:+svg.querySelector('.shopGlow[data-stop=cloth]').getAttribute('opacity'),tea:+svg.querySelector('.shopGlow[data-stop=tea]').getAttribute('opacity'),reflection:+svg.querySelector('.waterLight').getAttribute('opacity')
+    })).observe(svg,{attributes:true,subtree:true});});
+    const preview=el.getByRole('button',{name:'Preview walk'});
+    if(!mobile){await activate(preview);await page.keyboard.press('Escape');await el.getByText('Lantern preview canceled',{exact:false}).waitFor();assert.equal(await pos(),0);}
+    await activate(preview);
+    if(mobile){assert.equal(await scene.getAttribute('data-phase'),'reduced');assert.equal(Number(await el.locator('.impact').getAttribute('opacity')),0);}
+    else{
+     for(const phase of ['press','travel','impact','rest']){
+      if(phase==='travel')await page.waitForFunction(()=>{const s=stages.at(-1);return s?.phase==='travel'&&s.cloth>.4&&s.cloth>s.tea;},{},{timeout:2500});
+      else await page.waitForFunction(p=>stages.at(-1)?.phase===p,phase,{timeout:2500});
+      if(process.env.CAPTURE_DIR)await scene.screenshot({path:process.env.CAPTURE_DIR+'/'+phase+'.png'});
+     }
+     assert(await page.evaluate(()=>stages.some(s=>s.phase==='impact'&&s.strike>.6&&s.reflection>.5)&&stages.some(s=>s.phase==='travel'&&s.cast>.5)&&stages.some(s=>s.phase==='settle')));
+    }
+    await el.getByText('Walk preview complete',{exact:false}).waitFor();assert.equal(await pos(),1);
     assert(await page.evaluate(()=>events.length===1&&events[0].composed&&events[0].bubbles));
-    await el.getByLabel('Visit position').selectOption('0');await activate(el.getByRole('button',{name:'Apply stop'}));
+    const slider=el.getByRole('slider',{name:'Lantern position'});
+    if(!mobile){await slider.focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowRight');assert.equal(await pos(),1);await page.keyboard.press('Escape');assert.equal(await slider.inputValue(),'100');await slider.press('Home');await slider.press('ArrowRight');await activate(el.getByRole('button',{name:'Latch lantern'}));await el.getByText('Lantern latched at 1%',{exact:false}).waitFor();assert.equal(await pos(),.01);}
+    await activate(el.getByRole('button',{name:'Reset lantern'}));assert.equal(await pos(),0);
+    await scene.scrollIntoViewIfNeeded();
+    const xy=async(x,y)=>scene.evaluate((svg,[a,b])=>{const p=new DOMPoint(a,b).matrixTransform(svg.getScreenCTM());return {x:p.x,y:p.y};},[x,y]);
+    const from=await xy(56,155),to=await xy(295,108);
+    if(mobile){
+     const session=await page.context().newCDPSession(page);
+     await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[from]});
+     await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[to]});
+     assert.notEqual(await slider.inputValue(),'0','mobile raw drag is captured');
+     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+     await session.detach();
+    }else{
+     await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:12});
+     assert.equal(await pos(),0);assert.equal(await scene.getAttribute('data-phase'),'drag');
+     await page.keyboard.press('Escape');await page.mouse.up();assert.equal(await pos(),0);
+     await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:12});await page.mouse.up();
+    }
+    await el.getByText('Lantern latched at',{exact:false}).waitFor();assert(await pos()>.08&&await pos()<.9);
+    await el.getByLabel('Visit position').selectOption('0');await el.getByRole('button',{name:'Apply stop'}).press('Enter');
     assert.deepEqual(await value(),['gate','tea','sweet','steps']);
    }else if(slug==='time-budget'){
     const save=el.getByRole('button',{name:'Save budget'}),walk=el.getByLabel('Walking (min)');
     await walk.fill('70');await activate(save);assert(await el.getByText('30 min over',{exact:false}).isVisible());
-    assert.equal(await el.evaluate(e=>e.value.walking),20);
-    await walk.fill('25');await activate(save);assert.equal(await el.evaluate(e=>e.value.remaining),15);
+    assert.equal(await el.evaluate(e=>e.value.walking),20);assert.equal(await el.locator('.stripe').getAttribute('data-rejected'),'true');
+    await walk.fill('25');await activate(save);assert.equal(await el.evaluate(e=>e.value.remaining),15);assert.equal(await el.locator('.stripe').getAttribute('data-rejected'),'false');
     assert(await page.evaluate(()=>events.length===1));
    }else if(slug==='shopping-allocation'){
     assert(await el.getByText('Pantry 9 · Prints 5 · Keepsakes 3 · 17 total').isVisible());
     await el.getByLabel('Total units').fill('2');
     for(const label of ['Pantry weight','Prints weight','Keepsakes weight'])await el.getByLabel(label).fill('1');
     assert(await el.getByText('Pantry 1 · Prints 1 · Keepsakes 0 · 2 total').isVisible());
+    assert.deepEqual(await el.evaluate(e=>[...e.shadowRoot.querySelectorAll('.basketTokens')].map(g=>g.querySelectorAll('[data-present=true]').length)),[1,1,0]);
     for(const label of ['Pantry weight','Prints weight','Keepsakes weight'])await el.getByLabel(label).fill('0');
     assert(await el.getByText('At least one weight must be positive.').isVisible());
     assert.deepEqual(await el.evaluate(e=>e.value.parts),[0,0,2]);
