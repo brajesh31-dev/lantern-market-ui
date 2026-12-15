@@ -1,0 +1,20 @@
+const fields=["Bag inner width (cm)", "Bag inner depth (cm)", "Parcel width (cm)", "Parcel depth (cm)"],kind=["number", "number", "number", "number"],limits=[500, 500, 500, 500];
+export function calculate(v){
+ if(!Array.isArray(v)||v.length!==fields.length||[...v].some((n,i)=>kind[i]==='number'?(!Number.isInteger(n)||n<0||n>limits[i]):kind[i]==='checkbox'?typeof n!=='boolean':typeof n!=='string'))throw new RangeError('Enter all values using the specified units and limits.');
+ const [w,h,a,b]=v;if(v.some(n=>n<1))throw new RangeError('Dimensions must be positive whole centimetres.');
+ const straight=a<=w&&b<=h, rotated=b<=w&&a<=h;
+ return {straight,rotated,inner:[w,h],parcel:straight||!rotated?[a,b]:[b,a],summary:straight?'Fits straight'+(rotated?' or rotated':''):rotated?'Fits only rotated 90°':'Does not fit either orientation'};
+}
+function graphic(data){const m=Math.max(...data.inner,...data.parcel),box=([w,h],fill,stroke)=>'<rect x="'+(215-w/m*42)+'" y="'+(61-h/m*42)+'" width="'+w/m*84+'" height="'+h/m*84+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
+ return box(data.inner,'#584052','#e5af8d')+box(data.parcel,'#936870',data.straight||data.rotated?'#ffe1a5':'#f1a6bb');}
+const Base=globalThis.HTMLElement??class{};
+class Instrument extends Base{
+ #r;#v=[31, 22, 18, 27];#fields;
+ constructor(){super();this.#r=this.attachShadow({mode:'open'});this.#r.innerHTML=`<style>:host{display:block;padding:clamp(.8rem,3vw,1.6rem);border:1px solid #906370;border-radius:22px;background:linear-gradient(141deg,#4d3144,#2c2434);color:#fff0d7;font:15px/1.5 system-ui}h2{font:600 2rem Georgia;margin:.15em 0}small{color:#f4bb94;letter-spacing:.175em}svg{display:block;width:100%;max-height:140px;background:#272031;border-radius:10px;margin:.75em 0}.mark{animation:imprint .32s cubic-bezier(.2,.8,.4,1);transform-origin:50% 50%}@keyframes imprint{0%{opacity:.28;transform:scale(.75) rotate(-8deg)}69%{opacity:1;transform:scale(1.035) rotate(1deg)}100%{opacity:1;transform:none}}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.2rem,1fr));gap:.45em}label{display:grid;gap:.22em;align-content:start}input{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #a77b87;border-radius:7px;background:#442f3e;color:#fff4e1;color-scheme:dark;font:inherit;padding:.4em}input[type=checkbox]{width:23px;margin:0;accent-color:#f4c88e}input:focus-visible{outline:3px solid #ffe1a0;outline-offset:2px}output{display:block;margin-top:.65em;color:#ffe2a1}@media(prefers-reduced-motion:reduce){.mark{animation:none}}</style>
+ <small>WRAP / INNER DIMENSIONS</small><h2>Bag fit</h2><p>Check rectangular footprint in straight or 90° orientation. Does not account for handles, depth, seams, or material flex.</p><svg viewBox="0 0 430 117" aria-hidden="true"><path d="M145 16h140v90H145Z" fill="#33283b" stroke="#a9798e"/><path d="M128 24v75m174-75v75m-179-70h10m-10 65h10m164-65h10m-10 65h10" stroke="#d4a08b"/><g class="paint"></g></svg><div class="fields">${fields.map((label,i)=>`<label>${label}<input type="${kind[i]}" ${kind[i]==='number'?'step="1" min="0" max="'+limits[i]+'" required':kind[i]==='time'?'step="60" required':''}></label>`).join('')}</div><output aria-live="polite"></output>`;
+ this.#fields=[...this.#r.querySelectorAll('input')];this.value=this.#v;
+ this.#r.addEventListener('input',()=>{const v=this.#fields.map((f,i)=>kind[i]==='number'?f.valueAsNumber:kind[i]==='checkbox'?f.checked:f.value);try{this.value=v;}catch(e){this.#r.querySelector('output').textContent=e.message;return;}this.dispatchEvent(new CustomEvent('lantern-change',{detail:this.value,bubbles:true,composed:true}));});}
+ get value(){return {inputs:[...this.#v],...calculate(this.#v)};}
+ set value(v){const data=calculate(v);this.#v=[...v];this.#fields.forEach((f,i)=>{if(kind[i]==='checkbox')f.checked=v[i];else if(f.value!==String(v[i]))f.value=v[i];});this.#r.querySelector('.paint').innerHTML='<g class="mark">'+graphic(data)+'</g>';this.#r.querySelector('output').textContent=data.summary;}
+}
+if(globalThis.customElements&&!customElements.get('lantern-bag-fit'))customElements.define('lantern-bag-fit',Instrument);
